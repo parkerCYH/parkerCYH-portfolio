@@ -5,7 +5,18 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import Header from './_components/Header';
 import Footer from './_components/Footer';
-import LocaleHtmlSetter from './_components/LocaleHtmlSetter';
+import { Geist, Geist_Mono } from 'next/font/google';
+import '../globals.css';
+
+const geistSans = Geist({
+    variable: '--font-geist-sans',
+    subsets: ['latin'],
+});
+
+const geistMono = Geist_Mono({
+    variable: '--font-geist-mono',
+    subsets: ['latin'],
+});
 
 export function generateStaticParams() {
     return routing.locales.map((locale) => ({ locale }));
@@ -53,11 +64,14 @@ export default async function LocaleLayout({
     const messages = await getMessages();
 
     return (
-        <NextIntlClientProvider key={locale} messages={messages}>
-            <LocaleHtmlSetter />
-            <Header />
-            {children}
-            <Footer />
-        </NextIntlClientProvider>
+        <html lang={locale}>
+            <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+                <NextIntlClientProvider key={locale} messages={messages}>
+                    <Header />
+                    {children}
+                    <Footer />
+                </NextIntlClientProvider>
+            </body>
+        </html>
     );
 }

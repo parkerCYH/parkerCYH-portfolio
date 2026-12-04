@@ -7,6 +7,23 @@ const eslintConfig = defineConfig([
     ...nextVitals,
     ...nextTs,
     prettier,
+    {
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector:
+                        "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name=/^(useEffect|useLayoutEffect)$/]",
+                    message: 'Do not import useEffect or useLayoutEffect from react.',
+                },
+                {
+                    selector:
+                        "MemberExpression[object.name='React'][property.name=/^(useEffect|useLayoutEffect)$/]",
+                    message: 'Do not call React.useEffect or React.useLayoutEffect directly.',
+                },
+            ],
+        },
+    },
     // Override default ignores of eslint-config-next.
     globalIgnores([
         // Default ignores of eslint-config-next:

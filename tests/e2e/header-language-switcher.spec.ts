@@ -39,6 +39,29 @@ test.describe('Header 語言切換器', () => {
         await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     });
 
+    test('直接打開三個語系 <html lang> 分別為 zh-TW、en、ja', async ({ page }) => {
+        for (const locale of ['zh-TW', 'en', 'ja']) {
+            await page.goto(`/${locale}`);
+            await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        }
+    });
+
+    test('頁內切換 zh-TW 到 en、ja、再回 zh-TW 時 <html lang> 都跟著變', async ({ page }) => {
+        await page.goto('/zh-TW');
+        const html = page.locator('html');
+        const steps = [
+            { label: 'EN', locale: 'en' },
+            { label: '日本語', locale: 'ja' },
+            { label: '繁中', locale: 'zh-TW' },
+        ];
+        for (const step of steps) {
+            await page.getByRole('button', { name: /switch language/i }).click();
+            await page.getByRole('menuitem', { name: step.label }).click();
+            await expect(page).toHaveURL(new RegExp(`/${step.locale}`));
+            await expect(html).toHaveAttribute('lang', step.locale);
+        }
+    });
+
     test('直接造訪 /ja 顯示日文內容（不需切換）', async ({ page }) => {
         await page.goto('/ja');
         await expect(page.getByText('こんにちは、私は')).toBeVisible();
