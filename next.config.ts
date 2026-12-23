@@ -6,6 +6,10 @@ const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const nextConfig: NextConfig = {
     typedRoutes: true,
+    agentRules: false,
+    experimental: {
+        agentUpgrade: false,
+    },
     images: {
         remotePatterns: [
             {

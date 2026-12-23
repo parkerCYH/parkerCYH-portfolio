@@ -161,3 +161,12 @@ test('sitemap 不列草稿', async ({ request }) => {
     expect(xml).toContain('/zh-TW/blog/older-post</loc>');
     expect(xml).not.toContain('draft-post');
 });
+
+test('英文列表頁的 meta description 用第一人稱', async ({ page }) => {
+    await page.goto('/en/blog');
+
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        'content',
+        'Technical articles on the choices and trade-offs behind my projects.',
+    );
+});
