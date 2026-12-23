@@ -106,3 +106,52 @@ for (const locale of ['zh-TW', 'en', 'ja']) {
         }
     });
 }
+
+test('刪除線與待辦清單有轉成對應元素', async ({ page }) => {
+    await page.goto('/zh-TW/blog/older-post');
+    const main = page.getByRole('main');
+    await expect(main.locator('del')).toHaveText('刪掉的字');
+    const boxes = main.getByRole('checkbox');
+    await expect(boxes).toHaveCount(2);
+    await expect(boxes.first()).toBeChecked();
+    await expect(boxes.last()).not.toBeChecked();
+});
+
+test('程式碼有一種以上的顏色', async ({ page }) => {
+    await page.goto('/zh-TW/blog/older-post');
+    const colors = await page
+        .locator('pre code span[style*="color"]')
+        .evaluateAll((spans) => spans.map((span) => getComputedStyle(span).color));
+    expect(new Set(colors).size).toBeGreaterThan(1);
+});
+
+test('點標題錨點連結,網址帶上該段錨點', async ({ page }) => {
+    await page.goto('/zh-TW/blog/older-post');
+    await page.getByRole('link', { name: 'second-section' }).click();
+    await expect(page).toHaveURL(/\/zh-TW\/blog\/older-post#second-section$/);
+});
+
+test('375px 太寬的程式碼與表格在自己的框裡捲動', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.goto('/zh-TW/blog/older-post');
+    for (const selector of ['pre', 'table']) {
+        const box = page.getByRole('main').locator(selector).first();
+        const scrolled = await box.evaluate((element) => {
+            element.scrollLeft = element.scrollWidth;
+            return element.scrollLeft;
+        });
+        expect(scrolled, selector).toBeGreaterThan(0);
+    }
+});
+
+for (const locale of ['zh-TW', 'en', 'ja']) {
+    test(`640px ${locale} 單列選單在畫面內`, async ({ page }) => {
+        await page.setViewportSize({ width: 640, height: 700 });
+        await page.goto(`/${locale}/blog`);
+        for (const item of await page.getByRole('banner').locator('a, button').all()) {
+            const box = (await item.boundingBox())!;
+            expect(box.x).toBeGreaterThanOrEqual(0);
+            expect(box.x + box.width).toBeLessThanOrEqual(640);
+        }
+    });
+}
