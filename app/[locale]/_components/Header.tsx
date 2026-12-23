@@ -12,13 +12,11 @@ export default function Header() {
         <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-sm border-b select-none">
             <div className="container mx-auto px-4 py-3 sm:py-4">
                 <nav className="flex flex-wrap items-center justify-between gap-y-2">
-                    {/* Logo */}
                     <Link href="/" className="text-lg font-semibold cursor-pointer">
                         {t('logoLabel')}
                     </Link>
 
                     <ul className="order-last flex w-full items-center justify-between sm:order-none sm:ml-auto sm:w-auto sm:gap-6">
-                        {/* Home */}
                         <li>
                             <Link
                                 href="/"
@@ -28,7 +26,6 @@ export default function Header() {
                             </Link>
                         </li>
 
-                        {/* About */}
                         <li>
                             <Link
                                 href="/about"
@@ -38,7 +35,6 @@ export default function Header() {
                             </Link>
                         </li>
 
-                        {/* Projects with dropdown */}
                         <li>
                             <ProjectsDropdown />
                         </li>
@@ -52,7 +48,6 @@ export default function Header() {
                             </Link>
                         </li>
 
-                        {/* Contact */}
                         <li>
                             <Link
                                 href="/contact"

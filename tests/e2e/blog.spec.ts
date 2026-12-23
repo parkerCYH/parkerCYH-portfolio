@@ -48,7 +48,7 @@ test('沒有文章的語言顯示提示句', async ({ page }) => {
 test('文章頁內容完整', async ({ page }) => {
     await page.goto('/zh-TW/blog/older-post');
     const main = page.getByRole('main');
-    await expect(main.getByRole('heading', { level: 1 })).toHaveText('較舊的文章');
+    await expect(main.getByRole('heading', { level: 1 }).first()).toHaveText('較舊的文章');
     await expect(main).toContainText('2026年1月10日');
     await expect(main).toContainText('2026年3月5日 更新');
     await expect(main).toContainText(/閱讀 \d+ 分鐘/);
@@ -66,14 +66,20 @@ async function headerBottom(page: Page) {
     return box!.y + box!.height;
 }
 
+const anchors = ['level-one-section', 'second-section', 'level-five-section', 'level-six-section'];
+
 for (const width of [1280, 375]) {
-    test(`${width}px 錨點標題沒有被選單蓋住`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 700 });
-        await page.goto('/zh-TW/blog/older-post#second-section');
-        const heading = page.getByRole('heading', { name: 'second-section' });
-        await expect(heading).toBeInViewport();
-        expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(await headerBottom(page));
-    });
+    for (const anchor of anchors) {
+        test(`${width}px 錨點標題 ${anchor} 沒有被選單蓋住`, async ({ page }) => {
+            await page.setViewportSize({ width, height: 700 });
+            await page.goto(`/zh-TW/blog/older-post#${anchor}`);
+            const heading = page.getByRole('heading', { name: anchor });
+            await expect(heading).toBeInViewport();
+            expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(
+                await headerBottom(page),
+            );
+        });
+    }
 }
 
 for (const locale of ['zh-TW', 'en', 'ja']) {
