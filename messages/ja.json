@@ -97,6 +97,7 @@
         "copyright": "© 2025 Parker Cheng. All rights reserved."
     },
     "blog": {
+        "description": "Parker の技術記事。プロジェクトでの技術選定とトレードオフを紹介します。",
         "title": "ブログ",
         "empty": "この言語の記事はまだありません",
         "readingTime": "{minutes}分で読めます",

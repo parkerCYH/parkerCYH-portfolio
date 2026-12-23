@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { getPosts } from '@/lib/posts';
 import PostMeta from './_components/PostMeta';
+import { getAlternates } from '@/lib/seo';
 
 export async function generateMetadata({
     params,
@@ -11,7 +12,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'blog' });
-    return { title: t('title') };
+    return {
+        title: t('title'),
+        description: t('description'),
+        alternates: getAlternates(locale, '/blog'),
+    };
 }
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {

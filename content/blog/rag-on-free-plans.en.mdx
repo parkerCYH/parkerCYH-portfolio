@@ -1,0 +1,103 @@
+---
+title: "90,000 vectors on free quotas: choosing a model and a database for RAG"
+summary: For a RAG research project, I built about 90,000 vectors on free quotas. This post covers how I chose the embedding model and the vector database, how the quotas shaped the code, and what happens when chunking goes wrong.
+publishedAt: 2026-12-23
+tags: [RAG, pgvector, Embedding, Cloudflare]
+draft: false
+---
+
+I worked on a RAG system as a research project. It indexes a few thousand pages of English PDFs. You ask a question in Chinese, and a model answers from the content it finds, with sources and page numbers.
+
+Because it was research, I tried to stay within the free quotas of cloud services. That limit drove most of the technical choices, and this post is a record of them.
+
+## How it works
+
+Building the index takes five steps:
+
+1. **Parse**: read the text and tables from each PDF page.
+2. **Clean**: remove the header repeated on every page, and drop pages that are too short.
+3. **Label**: tag each page with its source and category, so a search can be narrowed down.
+4. **Chunk**: split the content into small pieces.
+5. **Embed**: turn each chunk into a vector with an embedding model, and store it in Postgres with pgvector.
+
+The first four steps save their results as files. When an answer is wrong, I can trace back to the step that caused it. If I only change the chunking, I don't have to parse the PDFs again.
+
+At query time, the same model turns the question into a vector. The system finds the closest chunks and passes them to a model, which writes the answer.
+
+If the question contains an ID, the system also looks up that ID directly. An ID is just a string of characters, so searching by meaning doesn't find it reliably.
+
+## Trade-off 1: the embedding model came down to quota
+
+I needed to find English documents with Chinese questions. bge-m3 supports many languages, so it fit. The next question was where to run it.
+
+I considered switching to Gemini Embedding 2. The official docs didn't make clear how requests are counted when you send several texts at once, so I tested it. Even in one batch, each text still counted as one request.
+
+The free quota at the time was 1,000 requests a day, and I had about 90,000 texts to embed. That works out to three months.
+
+Cloudflare Workers AI also offers bge-m3. Its free quota is based on compute, and it went further for the amount of data I had.
+
+| | Gemini Embedding 2 | bge-m3 on Cloudflare |
+| --- | --- | --- |
+| How the free quota is counted | Requests, one per text | Compute |
+| Time to build about 90,000 vectors | About three months (estimate) | About four days (actual) |
+
+Those four days include switching databases partway through and starting over from zero.
+
+After that, I used the same model on Cloudflare for both indexing and search. Vectors from different models can't be compared with each other, so changing the model later means rebuilding the whole index.
+
+I didn't compare the search quality of bge-m3 with other models. I checked that it could find the right content, and moved on.
+
+## Trade-off 2: the vector database came down to storage
+
+I started with Neon. To save space, I switched the vectors to half precision, so each number takes 2 bytes instead of 4.
+
+pgvector has a type for this. It looks something like this:
+
+```sql
+create table chunks (
+  id text primary key,
+  content text not null,
+  embedding halfvec(1024) not null
+);
+
+create index on chunks
+  using hnsw (embedding halfvec_cosine_ops);
+```
+
+This is a simplified example, not code from the project.
+
+It still wasn't enough. The index hit the 512 MB limit of the free plan before it was finished.
+
+Before moving to another database, I wrote real data into it to see how much it could hold. Prisma Postgres accepted almost 1.9 GB, and I confirmed that it had pgvector. Only then did I move. The finished index used less than 800 MB.
+
+I didn't measure how much half precision affects accuracy. The problem I was solving at the time was storage.
+
+## Free quotas shape the code
+
+With a limited quota, the index can't be built in one run. The program has to be able to stop at any point and pick up again later:
+
+- It saves each batch of vectors as soon as it's done, and the next run starts from what's left.
+- Each chunk's ID is calculated from its content and page number. When a document is updated, unchanged chunks don't need to be embedded again.
+- When the quota runs out, it stops right away instead of retrying.
+
+There's one more thing to watch: indexing and user queries share the same quota. If indexing uses it all up, search stops working too. So in the end, the schedule only checks whether the sources have changed. Someone has to press a button to build the index.
+
+## Bad chunking can't be fixed later
+
+These documents contain a lot of tables, and I split them in two ways.
+
+For tables with a fixed layout, each row became one chunk. The ID, name, and values of a record stay together, and the system answered correctly in my tests.
+
+Everything else was split by text length, and that's where things went wrong. In some tables, the ID and its value ended up in different chunks. The search found the ID, but the value wasn't next to it, so the model couldn't answer.
+
+I haven't fixed this yet. If I do, I'll start with the chunking and make each row of those tables a chunk too. If the data is split badly at the start, better search or better prompts won't save it.
+
+Also, listing sources doesn't mean the answer is right. The program builds the source list from the search results, so it never contains a made-up document. But it only means "the system found this content." Important numbers still need to be checked against the original document.
+
+## If I did it again
+
+- **Work out the quota before choosing a model.** Divide the number of texts by the daily quota, and you can rule out an option that would take three months.
+- **Test the storage.** Before choosing a database, write about as much data as you'll really have.
+- **Prepare a set of test questions first.** With a fixed set, you can tell whether a new model, new chunking, or half precision makes the results better or worse. This is the part I most want to add.
+
+The free quotas and storage limits here are what I saw when I built this in October 2026. They may have changed since.

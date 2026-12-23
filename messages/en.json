@@ -97,6 +97,7 @@
         "copyright": "© 2025 Parker Cheng. All rights reserved."
     },
     "blog": {
+        "description": "Technical articles by Parker on the choices and trade-offs behind his projects.",
         "title": "Blog",
         "empty": "There are no posts in this language yet",
         "readingTime": "{minutes} min read",

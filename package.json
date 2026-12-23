@@ -1,5 +1,5 @@
 {
-    "name": "todo-list-aws",
+    "name": "parkercyh-portfolio",
     "version": "0.1.0",
     "private": true,
     "scripts": {
@@ -8,7 +8,8 @@
         "start": "next start",
         "lint": "eslint",
         "verify": "eslint && next build && tsc --noEmit",
-        "prepare": "playwright install chromium",
+        "test:e2e": "playwright test && playwright test -c playwright.published.config.ts",
+        "test:e2e:published": "playwright test -c playwright.published.config.ts",
         "test:e2e:header-language-switcher": "playwright test tests/e2e/header-language-switcher.spec.ts --reporter=list --workers=1",
         "test:e2e:language-switcher-double-click": "playwright test tests/e2e/language-switcher-double-click.spec.ts --reporter=list --workers=1",
         "test:e2e:blog": "playwright test tests/e2e/blog.spec.ts --reporter=list --workers=1",

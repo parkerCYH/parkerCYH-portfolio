@@ -30,19 +30,9 @@ export async function generateMetadata({
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'metadata' });
 
-    const baseUrl = 'https://parkercyh.com'; // 替換為實際域名
-    const alternateLanguages: Record<string, string> = {};
-    for (const loc of routing.locales) {
-        alternateLanguages[loc] = `${baseUrl}/${loc}`;
-    }
-
     return {
         title: t('title'),
         description: t('description'),
-        alternates: {
-            canonical: `${baseUrl}/${locale}`,
-            languages: alternateLanguages,
-        },
     };
 }
 

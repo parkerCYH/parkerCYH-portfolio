@@ -17,7 +17,7 @@ for (const [locale, label] of menu) {
 test('列表頁新的在前,顯示欄位,點標題進文章', async ({ page }) => {
     await page.goto('/zh-TW/blog');
     const items = page.getByRole('main').getByRole('listitem');
-    await expect(items.getByRole('heading')).toHaveText(['較新的文章', '較舊的文章']);
+    await expect(items.getByRole('heading')).toHaveText(['較新的文章', '較舊的文章', '草稿文章']);
     await expect(items.first()).toContainText('2026年2月1日');
     await expect(items.first()).toContainText('閱讀 1 分鐘');
     await expect(items.first()).toContainText('較新的文章 的摘要');
@@ -155,3 +155,9 @@ for (const locale of ['zh-TW', 'en', 'ja']) {
         }
     });
 }
+
+test('sitemap 不列草稿', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    expect(xml).toContain('/zh-TW/blog/older-post</loc>');
+    expect(xml).not.toContain('draft-post');
+});

@@ -1,4 +1,4 @@
-# parkerCYH-portfolio (Next.js + AWS)
+# parkerCYH-portfolio (Next.js)
 
 > 個人全端作品集網站，展示技能、專案與聯絡方式，採用 Next.js 16、TypeScript、Tailwind CSS、shadcn/ui 等現代技術開發。
 
@@ -20,7 +20,7 @@
 - shadcn/ui
 - React Hook Form + Zod
 - Resend (Email API)
-- AWS (可擴充部署)
+- Velite + MDX (技術文章)
 
 ## 📁 專案結構 Project Structure
 
@@ -54,6 +54,37 @@ public/             # 靜態資源
 
 4. 開啟 [http://localhost:3000](http://localhost:3000)
 
+## 📝 新增文章
+
+1. 在 `content/blog/` 新增 `{slug}.{locale}.mdx`。同一篇的各語言用同一個 slug;一定要有 `zh-TW` 版,`en`、`ja` 選填。
+2. 檔頭欄位:
+
+    ```yaml
+    ---
+    title: 標題
+    summary: 列表摘要與搜尋引擎描述
+    publishedAt: 2026-01-31
+    updatedAt: 2026-02-01
+    tags: [RAG]
+    draft: false
+    ---
+    ```
+
+    `title`、`summary`、`publishedAt` 必填。`updatedAt`、`tags`、`draft` 選填;`draft: true` 的版本不會出現在正式 build。
+
+3. 內文是純 Markdown,支援表格、刪除線與待辦清單。
+4. 跑 `pnpm build` 確認欄位正確。
+
+## 🧪 測試 Testing
+
+第一次跑 Playwright 前要先裝瀏覽器:
+
+```bash
+pnpm exec playwright install chromium
+```
+
+`pnpm test:e2e` 依序跑兩組:`tests/e2e/`(dev server,讀 `tests/fixtures/content/`)與 `tests/published/`(正式 build,讀 `content/`)。
+
 ## 📬 聯絡表單 Contact Form
 
 - 表單資料送到 `/api/contact`，經 Resend API 寄送 Email
@@ -61,7 +92,7 @@ public/             # 靜態資源
 
 ## ☁️ 部署 Deployment
 
-- 可部署於 Vercel、AWS、或任何支援 Node.js 的平台
+- 可部署於 Vercel 或任何支援 Node.js 的平台
 - 建議使用 Vercel 以獲得最佳 Next.js 支援
 
 ## 👤 作者 Author

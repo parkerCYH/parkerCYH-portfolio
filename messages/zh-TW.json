@@ -97,6 +97,7 @@
         "copyright": "© 2025 鄭雲修. All rights reserved."
     },
     "blog": {
+        "description": "Parker 的技術文章:做專案時的技術選擇與取捨。",
         "title": "技術文章",
         "empty": "目前沒有這個語言的文章",
         "readingTime": "閱讀 {minutes} 分鐘",
