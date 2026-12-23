@@ -15,6 +15,7 @@ export default defineConfig({
         url: 'http://localhost:3000',
         reuseExistingServer: true,
         timeout: 120_000,
+        env: { BLOG_CONTENT_DIR: 'tests/fixtures/content' },
     },
 
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

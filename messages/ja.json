@@ -11,6 +11,7 @@
         "about": "自己紹介",
         "projects": "作品",
         "contact": "お問い合わせ",
+        "blog": "ブログ",
         "showcase": "ショーケース",
         "showcaseDesc": "厳選した作品とプロジェクト",
         "deepDive": "技術解説",
@@ -94,5 +95,12 @@
     },
     "footer": {
         "copyright": "© 2025 Parker Cheng. All rights reserved."
+    },
+    "blog": {
+        "title": "ブログ",
+        "empty": "この言語の記事はまだありません",
+        "readingTime": "{minutes}分で読めます",
+        "updated": "{date}更新",
+        "back": "記事一覧に戻る"
     }
 }

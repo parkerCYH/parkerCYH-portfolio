@@ -11,6 +11,7 @@
         "about": "About",
         "projects": "Projects",
         "contact": "Contact",
+        "blog": "Blog",
         "showcase": "Showcase",
         "showcaseDesc": "Featured works and projects",
         "deepDive": "Deep Dive",
@@ -94,5 +95,12 @@
     },
     "footer": {
         "copyright": "© 2025 Parker Cheng. All rights reserved."
+    },
+    "blog": {
+        "title": "Blog",
+        "empty": "There are no posts in this language yet",
+        "readingTime": "{minutes} min read",
+        "updated": "Updated {date}",
+        "back": "Back to all posts"
     }
 }

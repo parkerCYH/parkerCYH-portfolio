@@ -1,0 +1,102 @@
+import { test, expect, type Page } from '@playwright/test';
+
+const menu = [
+    ['zh-TW', '技術文章'],
+    ['en', 'Blog'],
+    ['ja', 'ブログ'],
+] as const;
+
+for (const [locale, label] of menu) {
+    test(`${locale} 選單有 blog 入口`, async ({ page }) => {
+        await page.goto(`/${locale}`);
+        await page.getByRole('navigation').getByRole('link', { name: label, exact: true }).click();
+        await expect(page).toHaveURL(new RegExp(`/${locale}/blog$`));
+    });
+}
+
+test('列表頁新的在前,顯示欄位,點標題進文章', async ({ page }) => {
+    await page.goto('/zh-TW/blog');
+    const items = page.getByRole('main').getByRole('listitem');
+    await expect(items.getByRole('heading')).toHaveText(['較新的文章', '較舊的文章']);
+    await expect(items.first()).toContainText('2026年2月1日');
+    await expect(items.first()).toContainText('閱讀 1 分鐘');
+    await expect(items.first()).toContainText('較新的文章 的摘要');
+    await expect(items.first()).toContainText('fixture');
+    await page.getByRole('link', { name: '較舊的文章' }).click();
+    await expect(page).toHaveURL(/\/zh-TW\/blog\/older-post$/);
+});
+
+test('只有 zh-TW 版的文章不在英文版', async ({ page }) => {
+    await page.goto('/en/blog');
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
+        'Older post',
+    ]);
+    const response = await page.goto('/en/blog/newer-post');
+    expect(response?.status()).toBe(404);
+});
+
+test('不存在的 slug 回 404', async ({ page }) => {
+    const response = await page.goto('/zh-TW/blog/nope');
+    expect(response?.status()).toBe(404);
+});
+
+test('沒有文章的語言顯示提示句', async ({ page }) => {
+    await page.goto('/ja/blog');
+    await expect(page.getByText('この言語の記事はまだありません')).toBeVisible();
+});
+
+test('文章頁內容完整', async ({ page }) => {
+    await page.goto('/zh-TW/blog/older-post');
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText('較舊的文章');
+    await expect(main).toContainText('2026年1月10日');
+    await expect(main).toContainText('2026年3月5日 更新');
+    await expect(main).toContainText(/閱讀 \d+ 分鐘/);
+    await expect(main).toContainText('fixture');
+    await expect(main.getByRole('table')).toBeVisible();
+    await expect(
+        main.locator('pre code span[style*="--shiki"], pre code span[style*="color"]').first(),
+    ).toBeVisible();
+    await main.getByRole('link', { name: '回文章列表' }).click();
+    await expect(page).toHaveURL(/\/zh-TW\/blog$/);
+});
+
+async function headerBottom(page: Page) {
+    const box = await page.getByRole('banner').boundingBox();
+    return box!.y + box!.height;
+}
+
+for (const width of [1280, 375]) {
+    test(`${width}px 錨點標題沒有被選單蓋住`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await page.goto('/zh-TW/blog/older-post#second-section');
+        const heading = page.getByRole('heading', { name: 'second-section' });
+        await expect(heading).toBeInViewport();
+        expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(await headerBottom(page));
+    });
+}
+
+for (const locale of ['zh-TW', 'en', 'ja']) {
+    test(`375px ${locale} 不能左右捲動,選單在畫面內`, async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 700 });
+        const paths = ['', '/blog', ...(locale === 'ja' ? [] : ['/blog/older-post'])];
+        for (const path of paths) {
+            await page.goto(`/${locale}${path}`);
+            const overflow = await page.evaluate(
+                () => document.documentElement.scrollWidth - window.innerWidth,
+            );
+            expect(overflow, path).toBeLessThanOrEqual(0);
+            for (const item of await page.getByRole('banner').locator('a, button').all()) {
+                const box = (await item.boundingBox())!;
+                expect(box.x, path).toBeGreaterThanOrEqual(0);
+                expect(box.x + box.width, path).toBeLessThanOrEqual(375);
+            }
+            const title = page.getByRole('main').getByRole('heading').first();
+            if (path) {
+                expect((await title.boundingBox())!.y).toBeGreaterThanOrEqual(
+                    await headerBottom(page),
+                );
+            }
+        }
+    });
+}

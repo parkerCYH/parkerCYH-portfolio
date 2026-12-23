@@ -11,6 +11,7 @@
         "about": "關於",
         "projects": "作品",
         "contact": "聯絡",
+        "blog": "技術文章",
         "showcase": "精選作品",
         "showcaseDesc": "展示各類作品與專案",
         "deepDive": "技術深探",
@@ -94,5 +95,12 @@
     },
     "footer": {
         "copyright": "© 2025 鄭雲修. All rights reserved."
+    },
+    "blog": {
+        "title": "技術文章",
+        "empty": "目前沒有這個語言的文章",
+        "readingTime": "閱讀 {minutes} 分鐘",
+        "updated": "{date} 更新",
+        "back": "回文章列表"
     }
 }
