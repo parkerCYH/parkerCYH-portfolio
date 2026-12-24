@@ -85,6 +85,17 @@ pnpm exec playwright install chromium
 
 `pnpm test:e2e` 依序跑兩組:`tests/e2e/`(dev server,讀 `tests/fixtures/content/`)與 `tests/published/`(正式 build,讀 `content/`)。
 
+### 正式站冒煙
+
+```bash
+pnpm test:smoke:prod
+```
+
+`tests/production/`,只讀正式站,不預設執行,`pnpm test:e2e` 不會跑到。
+
+- 環境變數:`SMOKE_BASE_URL` 選填,預設 `https://parker-cyh-portfolio.vercel.app`;雲端 session 另帶 `PLAYWRIGHT_BROWSERS_PATH`。
+- 在正式站留下的資料:無,只有讀取,不送出聯絡表單。
+
 ## 📬 聯絡表單 Contact Form
 
 - 表單資料送到 `/api/contact`，經 Resend API 寄送 Email
