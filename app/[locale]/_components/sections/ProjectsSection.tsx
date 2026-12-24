@@ -22,7 +22,18 @@ const PROJECT_STATIC_DATA: ProjectStaticData[] = [
     {
         image: '/images/weather-dashboard-snapshot.jpg',
         imageHref: 'https://weather-dashboard-eustacecheng.vercel.app/',
-        tags: ['React', 'Next.js', 'TypeScript', 'Recharts', 'Upstash Redis', 'GenAI', 'NextAuth', 'Prisma', 'Postgres', 'Vercel'],
+        tags: [
+            'React',
+            'Next.js',
+            'TypeScript',
+            'Recharts',
+            'Upstash Redis',
+            'GenAI',
+            'NextAuth',
+            'Prisma',
+            'Postgres',
+            'Vercel',
+        ],
         demoUrl: 'https://weather-dashboard-eustacecheng.vercel.app/',
         codeUrl: 'https://github.com/parkerCYH/weather-dashboard',
     },
@@ -34,11 +45,20 @@ const PROJECT_STATIC_DATA: ProjectStaticData[] = [
         codeUrl: '#',
     },
     {
-        image: 'https://placehold.co/600x400/fce7f3/ec4899/png?text=Project+3',
-        imageHref: '#',
-        tags: ['Vue.js', 'Python', 'MongoDB'],
-        demoUrl: '#',
-        codeUrl: '#',
+        image: '/images/cat-care-snapshot.jpg',
+        imageHref: 'https://cat-care-hazel.vercel.app/',
+        tags: [
+            'React',
+            'TypeScript',
+            'Vite',
+            'Tailwind',
+            'Hono',
+            'PostgreSQL',
+            'Drizzle ORM',
+            'Vercel',
+        ],
+        demoUrl: 'https://cat-care-hazel.vercel.app/',
+        codeUrl: 'https://github.com/parkerCYH/cat-care',
     },
 ];
 
@@ -91,13 +111,21 @@ export default function ProjectsSection() {
                                 </div>
                                 <div className="flex gap-2">
                                     <Button size="sm" variant="outline" className="flex-1" asChild>
-                                        <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
+                                        <a
+                                            href={project.demoUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
                                             <Github className="w-4 h-4 mr-1" />
                                             {t('demoLabel')}
                                         </a>
                                     </Button>
                                     <Button size="sm" variant="outline" className="flex-1" asChild>
-                                        <a href={project.codeUrl} target="_blank" rel="noopener noreferrer">
+                                        <a
+                                            href={project.codeUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                        >
                                             <Code2 className="w-4 h-4 mr-1" />
                                             {t('codeLabel')}
                                         </a>
