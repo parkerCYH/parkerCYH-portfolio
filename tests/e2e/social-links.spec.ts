@@ -18,7 +18,7 @@ for (const locale of ['zh-TW', 'en', 'ja']) {
 
         await expect(main.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
             'href',
-            'mailto:fbi0258zzz@gmail.com'
+            'mailto:fbi0258zzz@gmail.com',
         );
     });
 }
