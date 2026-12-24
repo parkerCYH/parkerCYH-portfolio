@@ -31,6 +31,11 @@ export async function POST(req: Request) {
       `,
         });
 
+        if (data.error) {
+            console.error('Email error:', data.error);
+            return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
+        }
+
         return NextResponse.json({ success: true, data });
     } catch (error) {
         console.error('Email error:', error);
